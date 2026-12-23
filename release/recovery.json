@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "card": "RL03",
+  "platforms": [
+    {
+      "id": "linux-x64",
+      "status": "harness-verified",
+      "hardwareVerified": false,
+      "experimental": true,
+      "series": ["N01", "N02", "N03", "N04", "N05", "N06", "N07", "N08"]
+    },
+    {
+      "id": "windows-x64",
+      "status": "pending-hardware",
+      "hardwareVerified": false,
+      "experimental": true,
+      "series": ["N01", "N02", "N03", "N04", "N05", "N06", "N07", "N08"]
+    },
+    {
+      "id": "macos-arm64",
+      "status": "pending-hardware",
+      "hardwareVerified": false,
+      "experimental": true,
+      "series": ["N01", "N02", "N03", "N04", "N05", "N06", "N07", "N08"]
+    }
+  ],
+  "invariants": {
+    "confirmedVersionsLost": 0,
+    "leakedPersonalFolders": 0,
+    "oldClusterRollbackAvailable": true
+  },
+  "rollback": {
+    "pausePush": true,
+    "pauseAutoUpdate": true,
+    "preserveLocalAccess": true,
+    "preserveReceiptJournal": true
+  }
+}
