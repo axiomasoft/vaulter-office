@@ -1,0 +1,9 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Минимальные права для DT01: только основное окно без удалённого доступа и записи пользовательских файлов.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default"
+  ]
+}
