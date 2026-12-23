@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import AccountsPanel from './accounts.vue';
+import ConflictsPanel, { type DesktopConflictChoice, type DesktopConflictItem } from './conflicts.vue';
 import RecoveryPanel from './recovery.vue';
 import SearchPanel, { type SearchHitItem } from './search.vue';
 import { createTabManager, type TabEntry } from './tabs';
@@ -55,6 +56,25 @@ function handleDismiss(tabId: string) {
   manager.tabs.delete(tabId);
   tabList.value = Array.from(manager.tabs.values());
 }
+
+const conflictItems = ref<DesktopConflictItem[]>([]);
+const conflictRevoked = ref(false);
+const conflictStaleMessage = ref<string | null>(null);
+
+function handleConflictApply(_payload: {
+  tabId: string;
+  resolutions: Array<{ id: string; choice: DesktopConflictChoice; text?: string }>;
+}) {
+  // Delegated to host IPC commit port in full desktop shell
+}
+
+function handleConflictDefer(_tabId: string) {
+  // Delegated to host IPC defer port in full desktop shell
+}
+
+function handleConflictCopy(_tabId: string) {
+  // Delegated to host IPC copy port in full desktop shell
+}
 </script>
 
 <template>
@@ -99,6 +119,16 @@ function handleDismiss(tabId: string) {
       @safe-preview="handleSafePreview"
       @export-draft="handleExportDraft"
       @dismiss="handleDismiss"
+    />
+
+    <ConflictsPanel
+      tab-id="tab-1"
+      :items="conflictItems"
+      :revoked="conflictRevoked"
+      :stale-message="conflictStaleMessage"
+      @apply="handleConflictApply"
+      @defer="handleConflictDefer"
+      @save-copy="handleConflictCopy"
     />
   </main>
 </template>
