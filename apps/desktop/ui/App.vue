@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import AccountsPanel from './accounts.vue';
 import RecoveryPanel from './recovery.vue';
 import SearchPanel, { type SearchHitItem } from './search.vue';
 import { createTabManager, type TabEntry } from './tabs';
@@ -84,6 +85,12 @@ function handleDismiss(tabId: string) {
       :results="searchResults"
       @search="handleSearch"
       @open="handleOpenHit"
+    />
+
+    <AccountsPanel
+      :workspace-id="null"
+      :account-label="null"
+      :preview="null"
     />
 
     <RecoveryPanel

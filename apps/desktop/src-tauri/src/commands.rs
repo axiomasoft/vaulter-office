@@ -1,3 +1,4 @@
+use office_core::identity::IdentityManager;
 use office_core::{CommandDispatcher, IpcError, SessionContext};
 use office_files::{recommended_policy, SaveTargetKind, WritePolicy};
 use office_jobs::{ExtractionLimits, SearchIndex};
@@ -6,6 +7,7 @@ use std::sync::Mutex;
 
 pub struct AppState {
     pub dispatcher: Mutex<CommandDispatcher>,
+    pub identity: Mutex<IdentityManager>,
     pub save_store: Mutex<SaveStore>,
     pub tab_store: Mutex<TabStore>,
     pub search_index: Mutex<SearchIndex>,
@@ -15,6 +17,7 @@ impl Default for AppState {
     fn default() -> Self {
         Self {
             dispatcher: Mutex::new(CommandDispatcher::new()),
+            identity: Mutex::new(IdentityManager::new()),
             save_store: Mutex::new(SaveStore::new()),
             tab_store: Mutex::new(TabStore::new()),
             search_index: Mutex::new(SearchIndex::new(ExtractionLimits::default())),

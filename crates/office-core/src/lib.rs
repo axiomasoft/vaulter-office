@@ -1,3 +1,5 @@
+pub mod identity;
+
 use std::collections::HashMap;
 use std::fmt;
 
