@@ -26,6 +26,30 @@ export interface HandleDescriptor {
   displayName: string;
 }
 
+export type TabState =
+  | "loading"
+  | "clean"
+  | "dirty"
+  | "saving"
+  | "conflict"
+  | "recovering"
+  | "sleeping"
+  | "failed";
+
+export interface TabSummary {
+  tabId: string;
+  resource: string;
+  title: string;
+  state: TabState;
+  pinned: boolean;
+  active: boolean;
+  inCollab: boolean;
+  pendingAck: boolean;
+  isolated: boolean;
+  crashCount: number;
+  lastConfirmedAt: number | null;
+}
+
 export interface IpcInvoker {
   invoke<T>(command: IpcCommand, payload: Record<string, unknown>): Promise<T>;
 }

@@ -1,11 +1,12 @@
 use office_core::{CommandDispatcher, IpcError, SessionContext};
 use office_files::{recommended_policy, SaveTargetKind, WritePolicy};
-use office_store::SaveStore;
+use office_store::{SaveStore, TabStore};
 use std::sync::Mutex;
 
 pub struct AppState {
     pub dispatcher: Mutex<CommandDispatcher>,
     pub save_store: Mutex<SaveStore>,
+    pub tab_store: Mutex<TabStore>,
 }
 
 impl Default for AppState {
@@ -13,6 +14,7 @@ impl Default for AppState {
         Self {
             dispatcher: Mutex::new(CommandDispatcher::new()),
             save_store: Mutex::new(SaveStore::new()),
+            tab_store: Mutex::new(TabStore::new()),
         }
     }
 }
