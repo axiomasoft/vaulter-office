@@ -1931,7 +1931,15 @@ name = "office-core"
 version = "0.1.0"
 
 [[package]]
+name = "office-files"
+version = "0.1.0"
+
+[[package]]
 name = "office-postgres"
+version = "0.1.0"
+
+[[package]]
+name = "office-store"
 version = "0.1.0"
 
 [[package]]
@@ -3279,7 +3287,9 @@ name = "vaulter-office-desktop"
 version = "0.1.0"
 dependencies = [
  "office-core",
+ "office-files",
  "office-postgres",
+ "office-store",
  "serde",
  "serde_json",
  "tauri",

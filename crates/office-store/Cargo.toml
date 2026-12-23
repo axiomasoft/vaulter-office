@@ -1,0 +1,7 @@
+[package]
+name = "office-store"
+version = "0.1.0"
+edition = "2021"
+description = "Save intents state machine, revisions, drafts, and GC safety (DT03)"
+
+[dependencies]

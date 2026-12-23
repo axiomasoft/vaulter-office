@@ -1,0 +1,7 @@
+[package]
+name = "office-files"
+version = "0.1.0"
+edition = "2021"
+description = "Atomic file save, tampering detection, and crash recovery (DT03)"
+
+[dependencies]

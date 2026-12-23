@@ -4,4 +4,6 @@ members = [
     "apps/desktop/src-tauri",
     "crates/office-postgres",
     "crates/office-core",
+    "crates/office-store",
+    "crates/office-files",
 ]

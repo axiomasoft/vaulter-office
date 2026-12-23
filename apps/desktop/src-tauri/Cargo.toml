@@ -13,3 +13,5 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 office-core = { path = "../../../crates/office-core" }
 office-postgres = { path = "../../../crates/office-postgres" }
+office-store = { path = "../../../crates/office-store" }
+office-files = { path = "../../../crates/office-files" }

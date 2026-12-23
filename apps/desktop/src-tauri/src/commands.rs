@@ -1,14 +1,18 @@
 use office_core::{CommandDispatcher, IpcError, SessionContext};
+use office_files::{recommended_policy, SaveTargetKind, WritePolicy};
+use office_store::SaveStore;
 use std::sync::Mutex;
 
 pub struct AppState {
     pub dispatcher: Mutex<CommandDispatcher>,
+    pub save_store: Mutex<SaveStore>,
 }
 
 impl Default for AppState {
     fn default() -> Self {
         Self {
             dispatcher: Mutex::new(CommandDispatcher::new()),
+            save_store: Mutex::new(SaveStore::new()),
         }
     }
 }
@@ -23,4 +27,8 @@ pub fn validate_ipc_call(
         .lock()
         .map_err(|_| IpcError::UnknownCommand("state_poisoned".into()))?;
     disp.check_command(ctx, command)
+}
+
+pub fn save_policy_for_target(kind: SaveTargetKind) -> WritePolicy {
+    recommended_policy(kind)
 }
