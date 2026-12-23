@@ -1,7 +1,10 @@
+pub mod branches;
 pub mod expiry;
 pub mod outbox;
 pub mod pull;
 pub mod reconcile;
+
+pub use branches::{BranchError, BranchState, LocalEdit, SyncBranch};
 
 pub use expiry::{
     evaluate_offline_access, AccessDecision, GenerationGate, OfflineGrant, OfflineProfile,
