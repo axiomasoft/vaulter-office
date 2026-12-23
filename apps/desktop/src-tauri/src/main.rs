@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+pub mod commands;
+
 /// Разбирает аргументы запуска и возвращает только локальные пути / `file://` URI,
 /// отбрасывая флаги и удалённые URL.
 pub fn filter_launch_targets(args: &[String]) -> Vec<String> {

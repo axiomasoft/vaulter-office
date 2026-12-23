@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "workspaces": ["packages/*"],
   "scripts": {
     "dev": "vite --config apps/desktop/ui/vite.config.ts",
     "build": "vite build --config apps/desktop/ui/vite.config.ts",

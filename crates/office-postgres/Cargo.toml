@@ -1,0 +1,7 @@
+[package]
+name = "office-postgres"
+version = "0.1.0"
+edition = "2021"
+description = "Local private PostgreSQL profile cluster state machine (DT02)"
+
+[dependencies]
