@@ -1,11 +1,16 @@
 pub mod branches;
 pub mod expiry;
+pub mod file_merge;
 pub mod merge;
 pub mod outbox;
 pub mod pull;
 pub mod reconcile;
 
 pub use branches::{BranchError, BranchState, LocalEdit, SyncBranch};
+pub use file_merge::{
+    compare_file_merge, FileConflict, FileMergeContext, FileMergeDecision, FileMergeResult,
+    FileSnapshot, FILE_TREE_PROFILE,
+};
 pub use merge::{
     decision_digest, validate_commit, CommitRequest, MergeChoice, MergeDecision, MergeError,
     MergeMode, MergePlan,
