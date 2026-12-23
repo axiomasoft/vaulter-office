@@ -226,6 +226,17 @@ impl SaveStore {
             .get(&(workspace.to_string(), operation_id.to_string()))
     }
 
+    /// Returns the committed receipt only if the intent is in `Committed` state
+    /// (excluding drafts and uncommitted intents from sync outbox enqueueing).
+    pub fn committed_outbox_candidate(&self, workspace: &str, operation_id: &str) -> Option<&SaveReceipt> {
+        let intent = self.get_intent(workspace, operation_id)?;
+        if intent.state == SaveIntentState::Committed {
+            intent.receipt.as_ref()
+        } else {
+            None
+        }
+    }
+
     pub fn receipt_count(&self, workspace: &str) -> usize {
         self.receipts
             .keys()

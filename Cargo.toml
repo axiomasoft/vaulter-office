@@ -7,4 +7,5 @@ members = [
     "crates/office-store",
     "crates/office-files",
     "crates/office-jobs",
+    "crates/office-sync",
 ]

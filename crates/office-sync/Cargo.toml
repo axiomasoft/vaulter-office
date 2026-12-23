@@ -1,0 +1,8 @@
+[package]
+name = "office-sync"
+version = "0.1.0"
+edition = "2021"
+description = "Persistent sync outbox, connection-scoped queues, lease fencing, and replay recovery (SY03)"
+
+[dependencies]
+office-store = { path = "../office-store" }
