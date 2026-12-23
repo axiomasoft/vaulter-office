@@ -1,6 +1,6 @@
 # vaulter-office
 
-Минимальный каркас desktop-приложения **Tauri 2 + Vue 3 + Vite + TypeScript** для проверки DT01 (матрица трёх ОС: Linux x64, Windows x64, macOS arm64).
+Локальный прототип desktop-приложения **Tauri 2 + Vue 3 + Vite + TypeScript** для проверки DT01 (матрица трёх ОС: Linux x64, Windows x64, macOS arm64).
 
 ## Структура
 
@@ -12,6 +12,7 @@
 ## Проверки
 
 ```bash
+(cd ../vaulter && npm ci && npm run build)
 npm ci
 npm run build
 cargo check --locked

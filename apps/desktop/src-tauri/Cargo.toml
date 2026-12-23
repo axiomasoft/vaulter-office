@@ -2,7 +2,7 @@
 name = "vaulter-office-desktop"
 version = "0.1.0"
 edition = "2021"
-description = "Vaulter Office desktop shell (DT01 scaffold)"
+description = "Vaulter Office desktop shell"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

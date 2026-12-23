@@ -1,134 +1,123 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import AccountsPanel from './accounts.vue';
-import ConflictsPanel, { type DesktopConflictChoice, type DesktopConflictItem } from './conflicts.vue';
-import RecoveryPanel from './recovery.vue';
+import { computed, onMounted, ref } from 'vue';
+import { invoke, isTauri } from '@tauri-apps/api/core';
+import { VaulterDocumentNode } from '@vaulter/vue';
 import SearchPanel, { type SearchHitItem } from './search.vue';
-import { createTabManager, type TabEntry } from './tabs';
-
-const note = ref('Синтетический стенд DT05 (поиск, вкладки, восстановление и доступность)');
-const searchResults = ref<SearchHitItem[]>([]);
-
-function handleSearch(_query: string) {
-  // Delegated to host IPC in full desktop shell
-}
-
-function handleOpenHit(_hit: SearchHitItem) {
-  // Delegated to host IPC in full desktop shell
-}
-const cells = ref<number[]>([10, 20, 30]);
-const sum = () => cells.value.reduce((acc, n) => acc + n, 0);
+import RecoveryPanel from './recovery.vue';
+import { createTabManager } from './tabs';
+import { note } from './local';
 
 const manager = createTabManager();
-const initial = manager.openTab('tab-1', 'local:doc-1', 'Локальная таблица', 1);
-manager.markReady('tab-1', true, true);
-initial.active = true;
+const tabs = ref([...manager.tabs.values()]);
+const active = ref(note.id);
+const text = ref('');
+const cells = ref([10, 20, 30]);
+const sum = computed(() => cells.value.reduce((acc, n) => acc + Number(n), 0));
+const query = ref('');
+const saved = ref(false);
+const warning = ref('');
+const dirty = computed(() => tabs.value.filter(tab => tab.state === 'dirty'));
 
-const tabList = ref<TabEntry[]>(Array.from(manager.tabs.values()));
-const isolatedTabs = computed(() => tabList.value.filter((t) => t.isolated));
-const dirtyTabs = computed(() =>
-  tabList.value.filter((t) => t.state === 'dirty' || t.state === 'saving' || t.state === 'conflict'),
-);
+function open(id: string, title: string) {
+  manager.openTab(id, id, title);
+  manager.markReady(id, true, true);
+  tabs.value = [...manager.tabs.values()];
+}
+open(note.id, note.name);
+open('sheet', 'Таблица');
 
-function selectTab(tabId: string) {
-  for (const t of tabList.value) {
-    t.active = t.tabId === tabId;
+onMounted(async () => {
+  if (!isTauri()) return;
+  try {
+    const targets = await invoke<string[]>('sessionDescribe');
+    targets.forEach((title, i) => open('launch-' + i, title));
+    if (targets.length) active.value = 'launch-0';
+  } catch {
+    warning.value = 'Не удалось получить список файлов запуска.';
   }
+});
+
+function content(id: string) {
+  if (id === note.id) return text.value;
+  if (id === 'sheet') return [...cells.value, sum.value].join('\t');
+  return '';
 }
 
-function handleSafePreview(tabId: string) {
-  const tab = manager.tabs.get(tabId);
-  if (tab) {
-    tab.state = 'recovering';
-    tabList.value = Array.from(manager.tabs.values());
-  }
+function editNote(event: Event, setContent: (body: string[]) => void) {
+  text.value = (event.target as HTMLTextAreaElement).value;
+  update(note.id);
+  setContent([text.value]);
 }
 
-function handleExportDraft(tabId: string) {
-  const tab = manager.tabs.get(tabId);
-  if (tab) {
-    tab.lastConfirmedAt = Date.now();
-    tabList.value = Array.from(manager.tabs.values());
-  }
+function update(id: string) {
+  manager.saveDraft(id, content(id));
+  tabs.value = [...manager.tabs.values()];
+  if (id === note.id) saved.value = false;
 }
 
-function handleDismiss(tabId: string) {
-  manager.tabs.delete(tabId);
-  tabList.value = Array.from(manager.tabs.values());
+function exportDraft(id: string) {
+  const tab = manager.tabs.get(id);
+  if (!tab || !manager.drafts.has(id)) return;
+  const url = URL.createObjectURL(new Blob([content(id)], { type: 'text/plain;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = tab.title + (id === 'sheet' ? '.tsv' : '.txt');
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-const conflictItems = ref<DesktopConflictItem[]>([]);
-const conflictRevoked = ref(false);
-const conflictStaleMessage = ref<string | null>(null);
-
-function handleConflictApply(_payload: {
-  tabId: string;
-  resolutions: Array<{ id: string; choice: DesktopConflictChoice; text?: string }>;
-}) {
-  // Delegated to host IPC commit port in full desktop shell
+function normalize(value: string) {
+  return value.toLocaleLowerCase('ru').replaceAll('ё', 'е');
 }
 
-function handleConflictDefer(_tabId: string) {
-  // Delegated to host IPC defer port in full desktop shell
-}
-
-function handleConflictCopy(_tabId: string) {
-  // Delegated to host IPC copy port in full desktop shell
-}
+const results = computed<SearchHitItem[]>(() => {
+  const needle = normalize(query.value.trim());
+  if (!needle) return [];
+  return tabs.value.flatMap(tab => {
+    const body = content(tab.tabId);
+    const offset = normalize(body).indexOf(needle);
+    if (offset < 0 && !normalize(tab.title).includes(needle)) return [];
+    return [{ workspace: 'local', resource: tab.tabId, title: tab.title, nameOnly: offset < 0,
+      snippet: offset < 0 ? undefined : body.slice(Math.max(0, offset - 30), offset + 60) }];
+  });
+});
 </script>
 
 <template>
-  <main style="font-family: system-ui, sans-serif; padding: 1.5rem">
-    <h1>Vaulter Office · DT04</h1>
-    <p>{{ note }}</p>
-
-    <nav role="tablist" aria-label="Открытые вкладки">
-      <button
-        v-for="tab in tabList"
-        :key="tab.tabId"
-        type="button"
-        role="tab"
-        :aria-selected="tab.active"
-        :tabindex="tab.active ? 0 : -1"
-        @click="selectTab(tab.tabId)"
-      >
-        {{ tab.title }} ({{ tab.state }})
-      </button>
+  <main>
+    <h1>Vaulter Office</h1>
+    <p>Локальная сессия. До закрытия окна экспортируйте нужные черновики.</p>
+    <p v-if="warning" role="alert">{{ warning }}</p>
+    <nav aria-label="Открытые вкладки">
+      <button v-for="tab in tabs" :key="tab.tabId" type="button"
+        :aria-pressed="tab.tabId === active" @click="active = tab.tabId">{{ tab.title }}</button>
     </nav>
-
-    <section>
-      <h2>Локальная таблица (проверка вычисления)</h2>
-      <p>Значения: {{ cells.join(', ') }} — Сумма: {{ sum() }}</p>
+    <section v-show="active === note.id">
+      <VaulterDocumentNode :node="note" :collaboration="false" @saved="saved = true">
+        <template #default="{ readonly, setContent }">
+          <textarea :value="text" aria-label="Текст заметки" :readonly="readonly"
+            @input="editNote($event, setContent)" />
+        </template>
+      </VaulterDocumentNode>
+      <p v-if="saved" role="status">Изменения применены в памяти.</p>
     </section>
-
-    <SearchPanel
-      :results="searchResults"
-      @search="handleSearch"
-      @open="handleOpenHit"
-    />
-
-    <AccountsPanel
-      :workspace-id="null"
-      :account-label="null"
-      :preview="null"
-    />
-
-    <RecoveryPanel
-      :isolated-tabs="isolatedTabs"
-      :dirty-tabs="dirtyTabs"
-      @safe-preview="handleSafePreview"
-      @export-draft="handleExportDraft"
-      @dismiss="handleDismiss"
-    />
-
-    <ConflictsPanel
-      tab-id="tab-1"
-      :items="conflictItems"
-      :revoked="conflictRevoked"
-      :stale-message="conflictStaleMessage"
-      @apply="handleConflictApply"
-      @defer="handleConflictDefer"
-      @save-copy="handleConflictCopy"
-    />
+    <section v-if="active === 'sheet'">
+      <label v-for="(_, index) in cells" :key="index">A{{ index + 1 }}
+        <input type="number" v-model.number="cells[index]" @change="update('sheet')" />
+      </label>
+      <p>Сумма <output>{{ sum }}</output></p>
+    </section>
+    <p v-if="active.startsWith('launch-')">Файл выбран. Доступ к содержимому внешних файлов в этом профиле отключён.</p>
+    <SearchPanel :results="results" @search="query = $event" @open="active = $event.resource" />
+    <RecoveryPanel :isolated-tabs="[]" :dirty-tabs="dirty" @export-draft="exportDraft" />
   </main>
 </template>
+
+<style scoped>
+main { max-width: 52rem; margin: 2rem auto; padding: 1rem; font: 1rem system-ui, sans-serif; }
+button, input, textarea { font: inherit; padding: .6rem; }
+button[aria-pressed=true] { background: #152a45; color: white; }
+nav { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1rem 0; }
+textarea { width: 100%; min-height: 14rem; box-sizing: border-box; }
+label { display: block; margin-bottom: .5rem; }
+</style>

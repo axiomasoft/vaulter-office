@@ -27,6 +27,9 @@ pub struct SessionContext {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HandleGrant {
+    pub session_id: String,
+    pub profile_id: String,
+    pub issued_epoch: u64,
     pub token: String,
     pub window_id: String,
     pub workspace_id: String,
@@ -118,6 +121,9 @@ impl HandleStore {
         self.next_id += 1;
         let token = format!("h_{}_{}", ctx.epoch, self.next_id);
         let grant = HandleGrant {
+            session_id: ctx.session_id.clone(),
+            profile_id: ctx.profile_id.clone(),
+            issued_epoch: ctx.epoch,
             token: token.clone(),
             window_id: ctx.window_id.clone(),
             workspace_id: ctx.workspace_id.clone(),
@@ -145,6 +151,10 @@ impl HandleStore {
         if ctx.epoch > grant.expires_at_epoch {
             return Err(IpcError::ExpiredHandle);
         }
+        if grant.session_id != ctx.session_id || grant.profile_id != ctx.profile_id
+            || grant.issued_epoch != ctx.epoch {
+            return Err(IpcError::StaleHandle(token.into()));
+        }
         Ok(grant)
     }
 
@@ -169,7 +179,7 @@ impl HandleStore {
 
 pub struct CommandDispatcher {
     handles: HandleStore,
-    receipts: HashMap<String, OperationReceipt>,
+    receipts: HashMap<(String, String, u64, String), OperationReceipt>,
 }
 
 impl Default for CommandDispatcher {
@@ -198,11 +208,17 @@ impl CommandDispatcher {
     }
 
     pub fn record_receipt(&mut self, receipt: OperationReceipt) {
-        self.receipts.insert(receipt.operation_id.clone(), receipt);
+        let key = (
+            receipt.profile_id.clone(), receipt.workspace_id.clone(),
+            receipt.epoch, receipt.operation_id.clone(),
+        );
+        self.receipts.insert(key, receipt);
     }
 
-    pub fn get_receipt(&self, operation_id: &str) -> Option<&OperationReceipt> {
-        self.receipts.get(operation_id)
+    pub fn get_receipt(&self, ctx: &SessionContext, operation_id: &str) -> Option<&OperationReceipt> {
+        self.receipts.get(&(
+            ctx.profile_id.clone(), ctx.workspace_id.clone(), ctx.epoch, operation_id.into(),
+        ))
     }
 }
 
@@ -250,6 +266,10 @@ mod tests {
             Err(IpcError::ExpiredHandle)
         ));
 
+        let mut other = c1.clone();
+        other.session_id = "another".into();
+        assert!(store.resolve_handle(&other, &grant.token).is_err());
+        assert!(store.resolve_handle(&ctx("main", "ws-1", 2), &grant.token).is_err());
         store.close_handle(&c1, &grant.token).unwrap();
         assert!(matches!(
             store.resolve_handle(&c1, &grant.token),
@@ -278,6 +298,7 @@ mod tests {
             epoch: 3,
             committed: true,
         });
-        assert!(disp.get_receipt("op-1").unwrap().committed);
+        assert!(disp.get_receipt(&ctx("main", "ws-1", 3), "op-1").unwrap().committed);
+        assert!(disp.get_receipt(&ctx("main", "ws-2", 3), "op-1").is_none());
     }
 }

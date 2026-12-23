@@ -23,15 +23,15 @@ def build_manifest(target: str, pg_major: int, pg_version: str, schema_version: 
         "directories": list(REQUIRED_DIRS),
         "licenses": ["share/COPYRIGHT", "share/LICENSE.PostgreSQL"],
         "emptyPathRequired": True,
-        "envPath": os.environ.get("PATH", ""),
+        "envPath": "",
     }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Bundle PostgreSQL payload metadata for Vaulter Office")
     parser.add_argument("--target", default="x86_64-unknown-linux-gnu")
-    parser.add_argument("--pg-major", type=int, default=16)
-    parser.add_argument("--pg-version", default="16.8")
+    parser.add_argument("--pg-major", type=int, default=18)
+    parser.add_argument("--pg-version", default="18.0")
     parser.add_argument("--app-schema-version", type=int, default=1)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--output", default="")
