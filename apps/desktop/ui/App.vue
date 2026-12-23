@@ -1,9 +1,19 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import RecoveryPanel from './recovery.vue';
+import SearchPanel, { type SearchHitItem } from './search.vue';
 import { createTabManager, type TabEntry } from './tabs';
 
-const note = ref('Синтетический стенд DT04 (вкладки, восстановление и доступность)');
+const note = ref('Синтетический стенд DT05 (поиск, вкладки, восстановление и доступность)');
+const searchResults = ref<SearchHitItem[]>([]);
+
+function handleSearch(_query: string) {
+  // Delegated to host IPC in full desktop shell
+}
+
+function handleOpenHit(_hit: SearchHitItem) {
+  // Delegated to host IPC in full desktop shell
+}
 const cells = ref<number[]>([10, 20, 30]);
 const sum = () => cells.value.reduce((acc, n) => acc + n, 0);
 
@@ -69,6 +79,12 @@ function handleDismiss(tabId: string) {
       <h2>Локальная таблица (проверка вычисления)</h2>
       <p>Значения: {{ cells.join(', ') }} — Сумма: {{ sum() }}</p>
     </section>
+
+    <SearchPanel
+      :results="searchResults"
+      @search="handleSearch"
+      @open="handleOpenHit"
+    />
 
     <RecoveryPanel
       :isolated-tabs="isolatedTabs"

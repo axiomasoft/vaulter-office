@@ -1,0 +1,7 @@
+[package]
+name = "office-jobs"
+version = "0.1.0"
+edition = "2021"
+description = "Local search indexing, extraction queue, and scan generations (DT05)"
+
+[dependencies]

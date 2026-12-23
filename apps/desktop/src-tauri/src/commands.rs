@@ -1,5 +1,6 @@
 use office_core::{CommandDispatcher, IpcError, SessionContext};
 use office_files::{recommended_policy, SaveTargetKind, WritePolicy};
+use office_jobs::{ExtractionLimits, SearchIndex};
 use office_store::{SaveStore, TabStore};
 use std::sync::Mutex;
 
@@ -7,6 +8,7 @@ pub struct AppState {
     pub dispatcher: Mutex<CommandDispatcher>,
     pub save_store: Mutex<SaveStore>,
     pub tab_store: Mutex<TabStore>,
+    pub search_index: Mutex<SearchIndex>,
 }
 
 impl Default for AppState {
@@ -15,6 +17,7 @@ impl Default for AppState {
             dispatcher: Mutex::new(CommandDispatcher::new()),
             save_store: Mutex::new(SaveStore::new()),
             tab_store: Mutex::new(TabStore::new()),
+            search_index: Mutex::new(SearchIndex::new(ExtractionLimits::default())),
         }
     }
 }

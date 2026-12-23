@@ -50,6 +50,23 @@ export interface TabSummary {
   lastConfirmedAt: number | null;
 }
 
+export interface SearchCoordinate {
+  kind: "page" | "block" | "range";
+  locator: string;
+}
+
+export interface SearchResultItem {
+  workspace: string;
+  resource: string;
+  title: string;
+  path: string;
+  kind: string;
+  revision: number;
+  nameOnly: boolean;
+  snippet: string | null;
+  coordinate: SearchCoordinate | null;
+}
+
 export interface IpcInvoker {
   invoke<T>(command: IpcCommand, payload: Record<string, unknown>): Promise<T>;
 }

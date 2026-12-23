@@ -1935,6 +1935,10 @@ name = "office-files"
 version = "0.1.0"
 
 [[package]]
+name = "office-jobs"
+version = "0.1.0"
+
+[[package]]
 name = "office-postgres"
 version = "0.1.0"
 
@@ -3288,6 +3292,7 @@ version = "0.1.0"
 dependencies = [
  "office-core",
  "office-files",
+ "office-jobs",
  "office-postgres",
  "office-store",
  "serde",
