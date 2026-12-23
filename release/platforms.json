@@ -14,7 +14,10 @@
       "css": "pending",
       "workers": "pending",
       "peakMemoryMb": null,
-      "signing": "pending"
+      "signing": "pending",
+      "installer": "deb",
+      "updaterOwner": "package-manager",
+      "postgresBinaries": ["postgres", "initdb", "pg_ctl", "pg_dump", "pg_restore"]
     },
     {
       "id": "windows-x64",
@@ -28,7 +31,10 @@
       "css": "pending",
       "workers": "pending",
       "peakMemoryMb": null,
-      "signing": "pending"
+      "signing": "pending",
+      "installer": "nsis",
+      "updaterOwner": "tauri-updater",
+      "postgresBinaries": ["postgres.exe", "initdb.exe", "pg_ctl.exe", "pg_dump.exe", "pg_restore.exe"]
     },
     {
       "id": "macos-arm64",
@@ -42,7 +48,10 @@
       "css": "pending",
       "workers": "pending",
       "peakMemoryMb": null,
-      "signing": "pending"
+      "signing": "pending",
+      "installer": "dmg",
+      "updaterOwner": "tauri-updater",
+      "postgresBinaries": ["postgres", "initdb", "pg_ctl", "pg_dump", "pg_restore"]
     }
   ]
 }

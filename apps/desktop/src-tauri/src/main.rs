@@ -26,6 +26,18 @@ pub fn filter_launch_targets(args: &[String]) -> Vec<String> {
     out
 }
 
+/// Возвращает режим открытия профиля для указанных версий схемы.
+pub fn validate_profile_upgrade_mode(
+    binary_schema_max_write: u32,
+    profile_schema: u32,
+) -> &'static str {
+    if profile_schema > binary_schema_max_write {
+        "read-only-blocked"
+    } else {
+        "read-write"
+    }
+}
+
 fn main() {
     let _launch_targets = filter_launch_targets(&std::env::args().skip(1).collect::<Vec<_>>());
     tauri::Builder::default()
