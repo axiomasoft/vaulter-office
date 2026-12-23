@@ -1,10 +1,15 @@
 pub mod branches;
 pub mod expiry;
+pub mod merge;
 pub mod outbox;
 pub mod pull;
 pub mod reconcile;
 
 pub use branches::{BranchError, BranchState, LocalEdit, SyncBranch};
+pub use merge::{
+    decision_digest, validate_commit, CommitRequest, MergeChoice, MergeDecision, MergeError,
+    MergeMode, MergePlan,
+};
 
 pub use expiry::{
     evaluate_offline_access, AccessDecision, GenerationGate, OfflineGrant, OfflineProfile,
