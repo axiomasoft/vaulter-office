@@ -340,6 +340,17 @@ impl SearchIndex {
         }
     }
 
+    /// Removes all indexed entries, pending jobs, and purge queue items for a workspace
+    /// when access is lost or a device is revoked (SY05).
+    pub fn purge_workspace(&mut self, workspace: &str) -> usize {
+        let before = self.entries.len();
+        self.entries.retain(|(ws, _), _| ws != workspace);
+        self.queue.retain(|job| job.key.workspace != workspace);
+        self.queued_keys.retain(|key| key.workspace != workspace);
+        self.purge_queue.retain(|(ws, _)| ws != workspace);
+        before - self.entries.len()
+    }
+
     pub fn pending_purges(&self) -> usize {
         self.purge_queue.len()
     }
